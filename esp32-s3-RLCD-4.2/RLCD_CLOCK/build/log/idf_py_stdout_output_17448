@@ -1,0 +1,80 @@
+Command: ninja all
+[1/819] Linking C static library esp-idf\fatfs\libfatfs.a
+[2/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2_bsec.c.obj
+[3/819] Building CXX object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/BoschParseStatic.cpp.obj
+[4/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2_head_tracker.c.obj
+[5/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhi3_multi_tap.c.obj
+[6/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2_klio.c.obj
+[7/819] Building CXX object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/platform/SensorCommDebug.cpp.obj
+[8/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhi3.c.obj
+[9/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2_parse.c.obj
+[10/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2_swim.c.obj
+[11/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/BMM150/bmm150.c.obj
+[12/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2.c.obj
+[13/819] Building CXX object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/common/common.cpp.obj
+[14/819] Building C object esp-idf/esp_codec_dev/CMakeFiles/__idf_esp_codec_dev.dir/platform/audio_codec_data_i2s.c.obj
+[15/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/esp_console_common.c.obj
+[16/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/split_argv.c.obj
+[17/819] Building C object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/bosch/bhy2_hif.c.obj
+[18/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/commands.c.obj
+[19/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/esp_console_repl_internal.c.obj
+[20/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_cmd.c.obj
+[21/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_dbl.c.obj
+[22/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_file.c.obj
+[23/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_dstr.c.obj
+[24/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_end.c.obj
+[25/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_date.c.obj
+[26/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_hashtable.c.obj
+[27/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_lit.c.obj
+[28/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_int.c.obj
+[29/819] Linking C static library esp-idf\esp_codec_dev\libesp_codec_dev.a
+[30/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/linenoise/linenoise.c.obj
+[31/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/esp_console_repl_chip.c.obj
+[32/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_rem.c.obj
+[33/819] Generating ../../board_cfg.txt.S
+[34/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_str.c.obj
+[35/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_utils.c.obj
+[36/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/arg_rex.c.obj
+[37/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/spiffs/src/spiffs_cache.c.obj
+[38/819] Building C object esp-idf/console/CMakeFiles/__idf_console.dir/argtable3/argtable3.c.obj
+[39/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/spiffs_api.c.obj
+[40/819] Building C object esp-idf/json/CMakeFiles/__idf_json.dir/cJSON/cJSON_Utils.c.obj
+[41/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/spiffs/src/spiffs_gc.c.obj
+[42/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/spiffs/src/spiffs_check.c.obj
+[43/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_event.c.obj
+[44/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_disp.c.obj
+[45/819] Building C object esp-idf/json/CMakeFiles/__idf_json.dir/cJSON/cJSON.c.obj
+[46/819] Building C object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/codec_board.c.obj
+[47/819] Building C object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/cfg_parse.c.obj
+[48/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/spiffs/src/spiffs_hydrogen.c.obj
+[49/819] Building C object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/dummy_codec.c.obj
+[50/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/spiffs/src/spiffs_nucleus.c.obj
+[51/819] Building C object esp-idf/spiffs/CMakeFiles/__idf_spiffs.dir/esp_spiffs.c.obj
+[52/819] Building C object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/codec_init.c.obj
+FAILED: esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/codec_init.c.obj 
+ccache C:\Espressif\tools\xtensa-esp-elf\esp-14.2.0_20241119\xtensa-esp-elf\bin\xtensa-esp32s3-elf-gcc.exe -DESP_PLATFORM -DIDF_VER=\"v5.5.1\" -DSOC_MMU_PAGE_SIZE=CONFIG_MMU_PAGE_SIZE -DSOC_XTAL_FREQ_MHZ=CONFIG_XTAL_FREQ -D_GLIBCXX_HAVE_POSIX_SEMAPHORE -D_GLIBCXX_USE_POSIX_SEMAPHORE -D_GNU_SOURCE -D_POSIX_READER_WRITER_LOCKS -IC:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/config -IC:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/codec_board/include -IC:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/codec_board/drv -IC:/esp/v5.5.1/esp-idf/components/newlib/platform_include -IC:/esp/v5.5.1/esp-idf/components/freertos/config/include -IC:/esp/v5.5.1/esp-idf/components/freertos/config/include/freertos -IC:/esp/v5.5.1/esp-idf/components/freertos/config/xtensa/include -IC:/esp/v5.5.1/esp-idf/components/freertos/FreeRTOS-Kernel/include -IC:/esp/v5.5.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/include -IC:/esp/v5.5.1/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos -IC:/esp/v5.5.1/esp-idf/components/freertos/esp_additions/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/include/soc -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/include/soc/esp32s3 -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/dma/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/ldo/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/debug_probe/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/mspi_timing_tuning/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/mspi_timing_tuning/tuning_scheme_impl/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/power_supply/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/port/esp32s3/. -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/port/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/mspi_timing_tuning/port/esp32s3/. -IC:/esp/v5.5.1/esp-idf/components/esp_hw_support/mspi_timing_tuning/port/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/heap/include -IC:/esp/v5.5.1/esp-idf/components/heap/tlsf -IC:/esp/v5.5.1/esp-idf/components/log/include -IC:/esp/v5.5.1/esp-idf/components/soc/include -IC:/esp/v5.5.1/esp-idf/components/soc/esp32s3 -IC:/esp/v5.5.1/esp-idf/components/soc/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/soc/esp32s3/register -IC:/esp/v5.5.1/esp-idf/components/hal/platform_port/include -IC:/esp/v5.5.1/esp-idf/components/hal/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/hal/include -IC:/esp/v5.5.1/esp-idf/components/esp_rom/include -IC:/esp/v5.5.1/esp-idf/components/esp_rom/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/esp_rom/esp32s3/include/esp32s3 -IC:/esp/v5.5.1/esp-idf/components/esp_rom/esp32s3 -IC:/esp/v5.5.1/esp-idf/components/esp_common/include -IC:/esp/v5.5.1/esp-idf/components/esp_system/include -IC:/esp/v5.5.1/esp-idf/components/esp_system/port/soc -IC:/esp/v5.5.1/esp-idf/components/esp_system/port/include/private -IC:/esp/v5.5.1/esp-idf/components/xtensa/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/xtensa/include -IC:/esp/v5.5.1/esp-idf/components/xtensa/deprecated_include -IC:/esp/v5.5.1/esp-idf/components/lwip/include -IC:/esp/v5.5.1/esp-idf/components/lwip/include/apps -IC:/esp/v5.5.1/esp-idf/components/lwip/include/apps/sntp -IC:/esp/v5.5.1/esp-idf/components/lwip/lwip/src/include -IC:/esp/v5.5.1/esp-idf/components/lwip/port/include -IC:/esp/v5.5.1/esp-idf/components/lwip/port/freertos/include -IC:/esp/v5.5.1/esp-idf/components/lwip/port/esp32xx/include -IC:/esp/v5.5.1/esp-idf/components/lwip/port/esp32xx/include/arch -IC:/esp/v5.5.1/esp-idf/components/lwip/port/esp32xx/include/sys -IC:/esp/v5.5.1/esp-idf/components/driver/deprecated -IC:/esp/v5.5.1/esp-idf/components/driver/i2c/include -IC:/esp/v5.5.1/esp-idf/components/driver/touch_sensor/include -IC:/esp/v5.5.1/esp-idf/components/driver/twai/include -IC:/esp/v5.5.1/esp-idf/components/driver/touch_sensor/esp32s3/include -IC:/esp/v5.5.1/esp-idf/components/esp_pm/include -IC:/esp/v5.5.1/esp-idf/components/esp_ringbuf/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_gpio/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_pcnt/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_gptimer/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_spi/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_mcpwm/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_ana_cmpr/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_i2s/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_sdmmc/include -IC:/esp/v5.5.1/esp-idf/components/sdmmc/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_sdspi/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_sdio/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_dac/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_rmt/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_tsens/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_sdm/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_i2c/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_uart/include -IC:/esp/v5.5.1/esp-idf/components/vfs/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_ledc/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_parlio/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_usb_serial_jtag/include -IC:/esp/v5.5.1/esp-idf/components/esp_driver_twai/include -IC:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/esp_codec_dev/include -IC:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/esp_codec_dev/interface -IC:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/esp_codec_dev/device/include -IC:/esp/v5.5.1/esp-idf/components/fatfs/diskio -IC:/esp/v5.5.1/esp-idf/components/fatfs/src -IC:/esp/v5.5.1/esp-idf/components/fatfs/vfs -IC:/esp/v5.5.1/esp-idf/components/wear_levelling/include -IC:/esp/v5.5.1/esp-idf/components/esp_partition/include -IC:/esp/v5.5.1/esp-idf/components/esp_lcd/include -IC:/esp/v5.5.1/esp-idf/components/esp_lcd/interface -IC:/esp/v5.5.1/esp-idf/components/esp_lcd/rgb/include -mlongcalls  -fno-builtin-memcpy -fno-builtin-memset -fno-builtin-bzero -fno-builtin-stpcpy -fno-builtin-strncpy -fdiagnostics-color=always -ffunction-sections -fdata-sections -Wall -Werror=all -Wno-error=unused-function -Wno-error=unused-variable -Wno-error=unused-but-set-variable -Wno-error=deprecated-declarations -Wextra -Wno-error=extra -Wno-unused-parameter -Wno-sign-compare -Wno-enum-conversion -gdwarf-4 -ggdb -mdisable-hardware-atomics -O2 -fmacro-prefix-map=C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK=. -fmacro-prefix-map=C:/esp/v5.5.1/esp-idf=/IDF -fstrict-volatile-bitfields -fno-jump-tables -fno-tree-switch-conversion -std=gnu17 -Wno-old-style-declaration -MD -MT esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/codec_init.c.obj -MF esp-idf\codec_board\CMakeFiles\__idf_codec_board.dir\codec_init.c.obj.d -o esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/codec_init.c.obj -c C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/codec_board/codec_init.c
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/codec_board/codec_init.c: In function '_i2s_deinit':
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/codec_board/codec_init.c:315:25: error: 'i2s_chan_info_t' has no member named 'is_enabled'
+  315 |             channel_info.is_enabled) {
+      |                         ^
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/components/ExternLib/codec_board/codec_init.c:322:25: error: 'i2s_chan_info_t' has no member named 'is_enabled'
+  322 |             channel_info.is_enabled) {
+      |                         ^
+[53/819] Building ASM object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/__/__/board_cfg.txt.S.obj
+[54/819] Building C object esp-idf/protobuf-c/CMakeFiles/__idf_protobuf-c.dir/protobuf-c/protobuf-c/protobuf-c.c.obj
+[55/819] Building CXX object esp-idf/SensorLib/CMakeFiles/__idf_SensorLib.dir/src/platform/SensorCommStatic.cpp.obj
+[56/819] Building C object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/drv/tca9554.c.obj
+[57/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_class.c.obj
+[58/819] Building C object esp-idf/codec_board/CMakeFiles/__idf_codec_board.dir/lcd_init.c.obj
+[59/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_group.c.obj
+[60/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_indev_scroll.c.obj
+[61/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_draw.c.obj
+[62/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_tree.c.obj
+[63/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_style_gen.c.obj
+[64/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_indev.c.obj
+[65/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj.c.obj
+[66/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_scroll.c.obj
+[67/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_style.c.obj
+[68/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_obj_pos.c.obj
+[69/819] Building C object esp-idf/lvgl__lvgl/CMakeFiles/__idf_lvgl__lvgl.dir/src/core/lv_refr.c.obj
+ninja: build stopped: subcommand failed.

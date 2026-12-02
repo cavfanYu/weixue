@@ -1,0 +1,42 @@
+# Additional clean files
+cmake_minimum_required(VERSION 3.16)
+
+if("${CONFIG}" STREQUAL "" OR "${CONFIG}" STREQUAL "")
+  file(REMOVE_RECURSE
+  "board_cfg.txt.S"
+  "bootloader\\bootloader.bin"
+  "bootloader\\bootloader.elf"
+  "bootloader\\bootloader.map"
+  "chime_1.pcm.S"
+  "chime_2.pcm.S"
+  "chime_3.pcm.S"
+  "config\\sdkconfig.cmake"
+  "config\\sdkconfig.h"
+  "digit_0.pcm.S"
+  "digit_1.pcm.S"
+  "digit_2.pcm.S"
+  "digit_3.pcm.S"
+  "digit_4.pcm.S"
+  "digit_5.pcm.S"
+  "digit_6.pcm.S"
+  "digit_7.pcm.S"
+  "digit_8.pcm.S"
+  "digit_9.pcm.S"
+  "esp-idf\\esptool_py\\flasher_args.json.in"
+  "esp-idf\\mbedtls\\x509_crt_bundle"
+  "flash_app_args"
+  "flash_bootloader_args"
+  "flash_project_args"
+  "flasher_args.json"
+  "hourly_chime.pcm.S"
+  "ldgen_libraries"
+  "ldgen_libraries.in"
+  "popup.pcm.S"
+  "project_elf_src_esp32s3.c"
+  "prompt.pcm.S"
+  "weather_clock.bin"
+  "weather_clock.map"
+  "wifi_prompt.pcm.S"
+  "x509_crt_bundle.S"
+  )
+endif()

@@ -1,0 +1,5 @@
+{
+    "cmake.sourceDirectory": "C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK",
+    "idf.currentSetup": "C:\\esp\\v6.1.1\\esp-idf",
+    "cmake.autoDetectSourceDirectory": false
+}

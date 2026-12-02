@@ -1,0 +1,13 @@
+# Target labels
+ bootloader
+# Source files and their labels
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/CMakeFiles/bootloader
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/CMakeFiles/bootloader.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/CMakeFiles/bootloader-complete.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

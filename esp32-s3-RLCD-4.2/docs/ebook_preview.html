@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电子书页效果模拟 · ESP32-S3-RLCD-4.2</title>
+<style>
+  :root {
+    --bg: #eef1f4;
+    --card: #ffffff;
+    --ink: #1b2026;
+    --muted: #64707d;
+    --line: #dde3e9;
+    --accent: #2f6feb;
+    --accent-soft: #e8f0ff;
+    --paper: #f7f6f1;
+    --paper-ink: #17191c;
+    --shell: #33383e;
+    --shell-edge: #4a5057;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  header {
+    padding: 22px 28px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--card);
+  }
+  header h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: .3px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  header .tag {
+    display: inline-block; margin-left: 10px; padding: 2px 8px;
+    background: var(--accent-soft); color: var(--accent);
+    border-radius: 10px; font-size: 11px; vertical-align: 3px;
+  }
+  .stage {
+    display: flex; gap: 26px; align-items: flex-start;
+    padding: 26px 28px 40px; flex-wrap: wrap;
+  }
+  .device-col { flex: 0 0 auto; }
+  .panel-col { flex: 1 1 360px; min-width: 320px; max-width: 460px; display: grid; gap: 14px; }
+
+  /* ---------- 设备外壳 ---------- */
+  .device {
+    width: 460px; padding: 20px 30px 18px;
+    background: linear-gradient(160deg, var(--shell-edge), var(--shell));
+    border-radius: 22px;
+    box-shadow: 0 18px 40px rgba(20,28,38,.22), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .device .brand {
+    color: #b8c0c9; font-size: 10px; letter-spacing: 2px;
+    text-align: center; margin-bottom: 12px; text-transform: uppercase;
+  }
+  .screen-wrap {
+    display: flex; justify-content: center;
+    transform-origin: top center;
+  }
+  .screen {
+    position: relative; width: 400px; height: 300px;
+    background: var(--paper); color: var(--paper-ink);
+    overflow: hidden; flex: 0 0 auto;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.10), 0 2px 10px rgba(0,0,0,.28);
+    font-family: "SimSun", "Songti SC", "Microsoft YaHei", monospace;
+    -webkit-font-smoothing: none;
+  }
+  .screen::after {
+    /* 极淡的反射屏纹理 */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image: repeating-linear-gradient(0deg, rgba(0,0,0,.012) 0 1px, transparent 1px 3px);
+  }
+  .view { position: absolute; inset: 0; }
+  .view.hidden { display: none; }
+
+  /* ---------- 状态栏（坐标与固件一致） ---------- */
+  .abs { position: absolute; }
+  .battery-frame {
+    left: 20px; top: 17px; width: 34px; height: 16px;
+    border: 2px solid var(--paper-ink); border-radius: 1px;
+  }
+  .battery-tip {
+    left: 55px; top: 22px; width: 3px; height: 6px; background: var(--paper-ink);
+  }
+  .battery-seg { position: absolute; top: 4px; width: 4px; height: 8px; background: var(--paper-ink); }
+  .status-icon { top: 15px; width: 16px; height: 16px; }
+  .status-date {
+    left: 198px; top: 15px; width: 182px; height: 26px;
+    text-align: right; font-size: 16px; line-height: 26px; white-space: nowrap;
+  }
+  .status-time {
+    left: 318px; top: 36px; width: 60px; height: 18px;
+    text-align: right; font-size: 16px; line-height: 18px;
+    font-family: "Consolas", "Menlo", monospace; white-space: nowrap;
+  }
+  .separator { left: 18px; top: 54px; width: 364px; height: 4px; background: var(--paper-ink); }
+  .day-progress { left: 20px; top: 59px; display: flex; gap: 1px; }
+  .day-progress i { display: block; width: 5px; height: 3px; border: 1px solid var(--paper-ink); }
+  .day-progress i.on { background: var(--paper-ink); }
+
+  /* ---------- 电子书正文 ---------- */
+  .ebook-title {
+    left: 18px; top: 36px; width: 180px; height: 18px;
+    font-size: 16px; line-height: 18px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  /* 分页算法与固件一致（ASCII 8px / 中文 16px、352px、12 行）。
+     渲染用单个 pre 文本块 + 浏览器自然行盒，避免固定像素行高与字体回退冲突。 */
+  .ebook-body {
+    left: 18px; top: 68px; width: 364px; height: 204px;
+    font-size: 15px; line-height: 1.13; white-space: pre;
+    overflow: hidden; font-variant-ligatures: none;
+  }
+  .ebook-body.is-message {
+    padding-top: 26px; line-height: 1.65; text-align: center;
+  }
+  .ebook-footer {
+    left: 18px; top: 276px; width: 364px; height: 18px;
+    text-align: center; font-size: 16px; line-height: 18px; white-space: nowrap;
+  }
+  .message { padding-top: 30px; text-align: center; line-height: 26px; }
+  .message .m-line { height: 26px; white-space: nowrap; }
+  .flash { animation: flash .28s ease-out; }
+  @keyframes flash { 0% { background: #cdd2d8; } 100% { background: transparent; } }
+
+  /* ---------- 按键 ---------- */
+  .keys { display: flex; justify-content: center; gap: 54px; margin-top: 20px; }
+  .key {
+    position: relative; width: 92px; height: 40px; border: 0; border-radius: 20px;
+    background: #1e2227; color: #d9e0e7; font: 600 12px/40px inherit;
+    letter-spacing: 1.5px; cursor: pointer; user-select: none;
+    box-shadow: 0 3px 0 #12151a, inset 0 1px 0 rgba(255,255,255,.10);
+    transition: transform .05s;
+  }
+  .key:active, .key.pressed { transform: translateY(3px); box-shadow: 0 0 0 #12151a; }
+  .key .hold {
+    position: absolute; left: 0; bottom: 0; height: 3px; width: 0;
+    background: #59a0ff; border-radius: 0 0 20px 20px;
+  }
+  .key .kn { display: block; font-size: 10px; color: #8e99a5; line-height: 12px; letter-spacing: 0; }
+  .device .hint { color: #9aa4ae; font-size: 11px; text-align: center; margin-top: 14px; }
+  .device .hint b { color: #cfd7df; font-weight: 600; }
+
+  /* ---------- 右侧控制面板 ---------- */
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(24,36,50,.04);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .5px; color: var(--muted); font-weight: 600; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    border: 1px solid var(--line); background: #f7f9fb; color: var(--ink);
+    padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px;
+  }
+  .seg button:hover { border-color: #b9c6d6; }
+  .seg button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .booklist { display: grid; gap: 5px; }
+  .booklist button {
+    display: flex; justify-content: space-between; align-items: center;
+    border: 1px solid var(--line); background: #fbfcfd; color: var(--ink);
+    padding: 7px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; text-align: left;
+  }
+  .booklist button.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .booklist button span { color: var(--muted); font-size: 11px; }
+  .booklist button.active span { color: var(--accent); }
+  .kv { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; font-size: 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-family: "Consolas", monospace; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  td:first-child { font-family: "Consolas", monospace; white-space: nowrap; }
+  .log {
+    height: 118px; overflow-y: auto; background: #12171d; color: #a9d1a0;
+    border-radius: 8px; padding: 9px 11px; font: 11.5px/1.65 "Consolas", monospace;
+  }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log .t { color: #6c7b89; }
+  .log .hi { color: #ffd479; }
+  .note { font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+  .note code { background: #eef2f6; padding: 1px 4px; border-radius: 3px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .toolbar button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 5px 10px; border-radius: 7px; cursor: pointer; font-size: 12px;
+  }
+  .toolbar button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  @media (max-width: 980px) { .stage { padding: 18px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>电子书页效果模拟 <span class="tag">400 × 300 · 1-bit RLCD</span></h1>
+  <p>按固件 <code>ui_ebook_page.cpp</code> 的像素坐标与 <code>ebook_text.cpp</code> 的分页算法 1:1 还原。按住按键 1.2 秒以上为长按。</p>
+</header>
+
+<div class="stage">
+  <div class="device-col">
+    <div class="device">
+      <div class="brand">ESP32-S3-RLCD-4.2 · 4.2&quot; Reflective LCD</div>
+      <div class="screen-wrap" id="screenWrap">
+        <div class="screen" id="screen">
+
+          <!-- ===== 电子书阅读页 ===== -->
+          <div class="view" id="viewEbook">
+            <div class="abs battery-frame" id="batteryFrame"></div>
+            <div class="abs battery-tip"></div>
+            <div class="abs status-icon" id="iconChime"></div>
+            <div class="abs status-icon" id="iconWifi"></div>
+            <div class="abs status-icon" id="iconAlarm"></div>
+            <div class="abs status-date" id="dateText"></div>
+            <div class="abs status-time" id="timeText"></div>
+            <div class="abs separator"></div>
+            <div class="abs day-progress" id="dayProgress"></div>
+            <div class="abs ebook-title" id="titleText">电子书</div>
+            <div class="abs ebook-body" id="bodyText"></div>
+            <div class="abs ebook-footer" id="footerText"></div>
+          </div>
+
+          <!-- ===== 设置 → 显示（入口） ===== -->
+          <div class="view hidden" id="viewSettings">
+            <div class="abs battery-frame"></div>
+            <div class="abs battery-tip"></div>
+            <div class="abs status-date" id="dateText2"></div>
+            <div class="abs status-time" id="timeText2"></div>
+            <div class="abs separator"></div>
+            <div class="abs" style="left:18px;top:16px;width:160px;height:26px;font-size:18px;line-height:26px;">显示</div>
+            <div id="settingsGrid" class="abs" style="left:18px;top:64px;width:364px;height:180px;"></div>
+            <div class="abs ebook-footer" style="font-size:13px;">BOOT 选择　KEY 确认 / 返回</div>
+          </div>
+
+          <!-- ===== 天气时钟（退出后） ===== -->
+          <div class="view hidden" id="viewClock">
+            <div class="abs battery-frame"></div>
+            <div class="abs battery-tip"></div>
+            <div class="abs status-date" id="dateText3"></div>
+            <div class="abs status-time" id="timeText3"></div>
+            <div class="abs separator"></div>
+            <div class="abs day-progress" id="dayProgress3"></div>
+            <div class="abs" style="left:18px;top:92px;width:364px;height:76px;text-align:center;font:700 62px/76px Consolas,monospace;letter-spacing:2px;" id="clockBig"></div>
+            <div class="abs" style="left:18px;top:176px;width:364px;height:24px;text-align:center;font-size:16px;" id="clockWeather"></div>
+            <div class="abs" style="left:18px;top:210px;width:364px;height:22px;text-align:center;font-size:14px;color:#4a5058;" id="clockDate"></div>
+            <div class="abs ebook-footer" style="font-size:13px;">KEY 短按 设置 → 显示 → 打开电子书</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="keys">
+        <button class="key" id="bootKey">BOOT<span class="kn">短按下一页 · 长按上一页</span><i class="hold"></i></button>
+        <button class="key" id="keyKey">KEY<span class="kn">短按换书 · 长按退出</span><i class="hold"></i></button>
+      </div>
+      <div class="hint">键盘 <b>B</b> = BOOT，<b>K</b> = KEY；按住不放超过 <b>1.2 秒</b>触发长按</div>
+      <div class="toolbar">
+        <button id="zoom1" class="active">原始 1×</button>
+        <button id="zoom15">放大 1.35×</button>
+        <button id="viewBtn">切到「设置 → 显示」</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-col">
+    <div class="card">
+      <h2>演示场景（模拟 MicroSD 卡状态）</h2>
+      <div class="seg" id="sceneSeg">
+        <button data-scene="normal" class="active">正常：3 本书</button>
+        <button data-scene="nocard">未检测到 MicroSD 卡</button>
+        <button data-scene="nobooks">无文本文件</button>
+        <button data-scene="empty">文件为空 / 过大</button>
+        <button data-scene="badenc">编码不支持</button>
+      </div>
+      <div class="note" id="sceneNote" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>书目（按文件名排序）</h2>
+      <div class="booklist" id="bookList"></div>
+    </div>
+
+    <div class="card">
+      <h2>当前状态</h2>
+      <dl class="kv">
+        <dt>视图</dt><dd id="stView">电子书阅读页</dd>
+        <dt>书名</dt><dd id="stBook">—</dd>
+        <dt>页码</dt><dd id="stPage">—</dd>
+        <dt>阅读进度</dt><dd id="stPercent">—</dd>
+        <dt>书签(NVS)</dt><dd id="stBookmark">—</dd>
+        <dt>刷新方式</dt><dd>局部刷新（翻页/换书）</dd>
+      </dl>
+    </div>
+
+    <div class="card">
+      <h2>按键映射（与固件一致）</h2>
+      <table>
+        <tr><th>按键</th><th>动作</th><th>电子书页内</th></tr>
+        <tr><td>BOOT 短按</td><td>&lt; 1.2s</td><td>下一页</td></tr>
+        <tr><td>BOOT 长按</td><td>≥ 1.2s</td><td>上一页</td></tr>
+        <tr><td>KEY 短按</td><td>&lt; 1.2s</td><td>下一本书</td></tr>
+        <tr><td>KEY 长按</td><td>≥ 1.2s</td><td>退出到天气时钟</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>操作日志</h2>
+      <div class="log" id="log"></div>
+      <div class="note" style="margin-top:8px;">
+        书签保存在浏览器 localStorage，模拟设备 NVS：<code>刷新页面</code>或<code>换书后再切回</code>会回到上次页码。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   1. 与 ebook_text.cpp 一致的分页算法
+   ASCII = 8px，其余 Unicode = 16px；每行 352px，每页 12 行。
+   ============================================================ */
+const MAX_W = 352, MAX_LINES = 12;
+const CHAR_W = cp => (cp === 10 || cp === 13) ? 0 : (cp < 0x80 ? 8 : 16);
+
+function toChars(text) {
+  return Array.from(text).map(ch => ({ ch, cp: ch.codePointAt(0), w: CHAR_W(ch.codePointAt(0)) }));
+}
+
+// 复刻 ebook_text::take_page
+function takePage(chars, start) {
+  let cursor = start, line = 1, lineWidth = 0, out = [];
+  while (cursor < chars.length) {
+    const c = chars[cursor];
+    const pos = cursor;
+    cursor += 1;
+    if (c.cp === 13) continue;                 // \r 忽略
+    if (c.cp === 10) {                         // \n
+      if (line >= MAX_LINES) break;            // 满页，换行符被消费
+      out.push("\n"); line += 1; lineWidth = 0; continue;
+    }
+    if (lineWidth > 0 && lineWidth + c.w > MAX_W) {
+      if (line >= MAX_LINES) { cursor = pos; break; }  // 回退到字符起点
+      out.push("\n"); line += 1; lineWidth = 0;
+    }
+    lineWidth += c.w;
+    out.push(c.ch);
+  }
+  while (out.length && out[out.length - 1] === "\n") out.pop();
+  return { text: out.join(""), cursor };
+}
+
+function buildPages(text) {
+  const chars = toChars(text);
+  const pages = [], starts = [];
+  let cursor = 0, guard = 0;
+  while (cursor < chars.length && guard++ < 20000) {
+    starts.push(cursor);
+    const r = takePage(chars, cursor);
+    if (r.text.length === 0) break;
+    pages.push(r.text);
+    cursor = r.cursor;
+  }
+  return { pages, starts };
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+// 直接输出已折行的文本；等宽点阵字体由 CSS 的白底黑字宋体模拟。
+function lineHtml(line) {
+  return escapeHtml(line);
+}
+
+/* ============================================================
+   2. 示例书目（UTF-8 中文文本，模拟 /sdcard/books 扫描结果）
+   ============================================================ */
+const BOOKS = [
+  {
+    name: "01_山居笔记.txt",
+    hash: 0x1a2b3c01,
+    text:
+      "山居笔记\n\n" +
+      "清晨的雾从山谷里慢慢升起来，先是薄薄的一层，像谁把一匹素纱轻轻搭在了对面的山脊上。等到日头爬过东边的那道梁，雾便一寸一寸地退，露出青黑的岩石和成片的杉林。\n\n" +
+      "我住的小屋在半山腰，门前有一条石板路，是早年采药的人踩出来的。石缝里常年长着青苔，下过雨后尤其绿得发亮。屋后是一小片菜地，种着青菜、辣椒和几垄葱，隔壁的老人偶尔会送来自家腌的萝卜干，用一只粗陶碗盛着，碗沿还带着细小的缺口。\n\n" +
+      "山里的日子慢。没有钟表的催促，人只跟着光走：天亮了就起身，日头偏西便收工，鸟叫得最密的时候是黄昏，等最后一声归巢的啼鸣落下去，整座山就静得像沉进了水里。夜里能听见风穿过杉林，一层一层，由远及近，又由近及远。\n\n" +
+      "有时候我会想，城里的人把时间切成一格一格，填满之后仍觉得不够用；而在这里，时间是一整块的，可以整天地浪费在一朵云的形状上，也不觉得可惜。所谓富足，或许只是不必时时计算自己还剩多少。\n\n" +
+      "雨是常客。山雨来得急，先是几滴敲在瓦上，噼啪两声，紧接着便连成一片。这时最好什么都不做，只把窗推开一条缝，看雨线斜斜地掠过菜地，闻见泥土翻起来的腥气。等雨停了，屋檐还在滴，滴得很慢，一声，又一声，像有人在替你把这一天认真地收尾。\n\n" +
+      "书桌靠窗，木面被磨得温润。纸上抄过几行旧句，墨色淡了，却还认得出。读到会心处便搁下笔，抬头看山，往往一看就是半晌。这样的停顿，从前总觉得是虚掷，如今才明白，正是这些什么也没发生的空白，把日子撑得辽阔了一些。\n\n" +
+      "秋深的时候，杉叶会转成一种沉着的赭红。风一起，落叶铺满石板路，踩上去有细碎的响。我把它扫到墙根，并不烧掉，就让它一层层积着。来年春天翻土，它们自会回到泥里。山从不急着清理自己的旧事，人又何必呢。\n\n" +
+      "（第一卷 完）"
+  },
+  {
+    name: "02_使用说明.txt",
+    hash: 0x1a2b3c02,
+    text:
+      "电子书功能使用说明\n\n" +
+      "本页读取 MicroSD 卡（旧称 TF 卡，同一规格，程序无需区分）上的 UTF-8 编码文本文件，支持 .txt 与 .md 两种扩展名。设备优先扫描 /sdcard/books 目录，若该目录不存在或为空，则回退扫描 MicroSD 卡根目录。文件按名称升序排列。\n\n" +
+      "硬件连接：板载 MicroSD 卡槽使用 1-bit SDMMC 总线，CMD = GPIO21，CLK = GPIO38，DAT0 = GPIO39。若您的硬件版本接线不同，请修改 ebook_storage.cpp 中对应的引脚常量后重新编译。\n\n" +
+      "按键操作\n" +
+      "BOOT short press: next page\n" +
+      "BOOT long press: previous page\n" +
+      "KEY short press: next book\n" +
+      "KEY long press: exit to weather clock\n\n" +
+      "阅读进度按文件名的哈希值写入设备 NVS，因此同一本书下次打开会自动回到上次页码，不同书目之间互不干扰。切换书籍或离开阅读页时执行写入，正常翻页时仅在内存中标记，避免频繁擦写。\n\n" +
+      "注意事项：单个文件建议不超过 4 MB，且必须为 UTF-8 编码。GBK / GB2312 编码的中文会显示为乱码，因为字库只提供 UTF-8 到点阵字形的映射。无卡、卡内无文本或文件过大时，页面会给出提示，不影响时钟与天气等原有功能。\n\n" +
+      "English text is also supported. ASCII characters use an 8-pixel cell while CJK characters use 16 pixels, so mixed lines are wrapped by measured pixel width rather than by character count."
+  },
+  {
+    name: "03_读书札记.md",
+    hash: 0x1a2b3c03,
+    text:
+      "# 读书札记\n\n" +
+      "## 关于慢\n\n" +
+      "凡是需要慢慢来的事，多半都不能省。熬一锅汤、等一封信、把一段路走完，都急不得。急了，味道就不对，字就不真，脚下的石头也容易踩空。\n\n" +
+      "## 关于器物\n\n" +
+      "旧物之所以好看，是因为上头留着人的痕迹：杯沿磨薄的一圈，椅背被手掌蹭亮的一块，书页折过又抚平的那一角。这些东西不说话，却把用过它的人记得很清楚。\n\n" +
+      "## 关于记与忘\n\n" +
+      "记性像一间屋子，不能什么都往里搬。留下的，是反复擦拭过的几件；其余的，就让它们安静地退出门去。忘并不总是亏欠，有时候它替我们腾出了地方。\n\n" +
+      "## 关于远行\n\n" +
+      "走得远了，才看清自己住过的那一片屋檐有多小，也才明白那一点点小，曾经完整地遮过一整个童年。远行不是为了离开，是为了回头时能看清。\n\n" +
+      "## 抄录\n\n" +
+      "「行到水穷处，坐看云起时。」\n" +
+      "「晚来天欲雪，能饮一杯无。」\n" +
+      "「此中有真意，欲辨已忘言。」\n\n" +
+      "抄这几句时窗外正落着细雨，笔尖顿了顿，忽然不想再往下写了。留白也是好的。"
+  }
+];
+
+BOOKS.forEach(b => { const r = buildPages(b.text); b.pages = r.pages; b.starts = r.starts; });
+
+/* ============================================================
+   3. 状态与场景
+   ============================================================ */
+const SCENES = {
+  normal:  { note: "MicroSD 卡已挂载，扫描到 3 个 UTF-8 文本文件，正文按 352px 折行、每页 12 行分页。", books: true },
+  nocard:  { note: "ensure_mounted() 失败：页面显示「未检测到 MicroSD 卡或文本文件」提示，其他功能不受影响。", books: false },
+  nobooks: { note: "scan_books() 成功但书目为空：页面显示「未找到可阅读的文本文件」。", books: false },
+  empty:   { note: "文件存在但 build_page_index() 返回 0 页（空文件或超过上限）：提示「文件为空或过大」。", books: true, empty: true },
+  badenc:  { note: "非 UTF-8 编码（如 GBK）：按替换字符显示，中文会呈现乱码/方框，字库无法映射。", books: true, garbled: true }
+};
+
+const state = {
+  scene: "normal",
+  view: "ebook",           // ebook | settings | clock
+  bookIndex: 0,
+  pageIndex: 0,
+  restored: false,
+  settingsSel: 5
+};
+
+const LS_KEY = "ebook_preview_bookmarks_v1";
+function loadBookmarks() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch { return {}; }
+}
+function saveBookmarks(bm) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(bm)); } catch {}
+}
+let bookmarks = loadBookmarks();
+
+function currentBooks() { return SCENES[state.scene].books ? BOOKS : []; }
+
+/* ============================================================
+   4. 渲染
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const pad2 = n => String(n).padStart(2, "0");
+
+function drawStatus(dateEl, timeEl, progressEl) {
+  const now = new Date();
+  const wk = ["日", "一", "二", "三", "四", "五", "六"][now.getDay()];
+  const dateStr = now.getFullYear() + "/" + pad2(now.getMonth() + 1) + "/" + pad2(now.getDate()) + " / 周" + wk;
+  const timeStr = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+  [dateEl, $("dateText2"), $("dateText3")].forEach(e => { if (e) e.textContent = dateStr; });
+  [timeEl, $("timeText2"), $("timeText3")].forEach(e => { if (e) e.textContent = timeStr; });
+  $("clockBig").textContent = timeStr;
+  $("clockWeather").textContent = "晴  22℃  湿度 48%";
+  $("clockDate").textContent = dateStr + "  ·  农历十月十四";
+  const filled = Math.floor((now.getHours() * 60 + now.getMinutes()) / 1440 * 60);
+  [progressEl, $("dayProgress3")].forEach(container => {
+    if (!container || container.childElementCount) {
+      if (container) Array.from(container.children).forEach((c, i) => c.classList.toggle("on", i < filled));
+      return;
+    }
+    for (let i = 0; i < 60; i++) {
+      const seg = document.createElement("i");
+      if (i < filled) seg.className = "on";
+      container.appendChild(seg);
+    }
+  });
+}
+
+function drawChrome() {
+  // 电池 4 段，模拟 75%。段是外框的子元素，坐标相对外框左上角。
+  document.querySelectorAll(".battery-frame").forEach(frame => {
+    frame.querySelectorAll(".battery-seg").forEach(n => n.remove());
+    for (let i = 0; i < 4; i++) {
+      const s = document.createElement("div");
+      s.className = "abs battery-seg";
+      s.style.left = (3 + i * 7) + "px";
+      if (i >= 3) s.style.opacity = "0.18";
+      frame.appendChild(s);
+    }
+  });
+  const icons = {
+    iconChime: '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5v3L2 11.5h12L12.5 9V6A4.5 4.5 0 0 0 8 1.5zM6.5 13a1.5 1.5 0 0 0 3 0" fill="none" stroke="#17191c" stroke-width="1.3"/></svg>',
+    iconWifi:  '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M1.5 5.5a10 10 0 0 1 13 0M3.8 8a6.5 6.5 0 0 1 8.4 0M6.2 10.5a3 3 0 0 1 3.6 0" fill="none" stroke="#17191c" stroke-width="1.3"/><circle cx="8" cy="13" r="1" fill="#17191c"/></svg>',
+    iconAlarm: '<svg viewBox="0 0 16 16" width="16" height="16"><circle cx="8" cy="9" r="5.2" fill="none" stroke="#17191c" stroke-width="1.3"/><path d="M8 6v3.2l2 1.4M2.5 3.5 4.8 1.8M13.5 3.5 11.2 1.8" fill="none" stroke="#17191c" stroke-width="1.3"/></svg>'
+  };
+  $("iconChime").innerHTML = icons.iconChime; $("iconChime").style.left = "64px";
+  $("iconWifi").innerHTML = icons.iconWifi;   $("iconWifi").style.left = "90px";
+  $("iconAlarm").innerHTML = icons.iconAlarm; $("iconAlarm").style.left = "116px";
+}
+
+function messageView(title, lines, footer) {
+  $("titleText").textContent = title;
+  $("bodyText").classList.add("is-message");
+  $("bodyText").textContent = lines.join("\n");
+  $("footerText").textContent = footer;
+}
+
+function renderEbook(flash) {
+  const books = currentBooks();
+  const scene = SCENES[state.scene];
+
+  if (!scene.books) {
+    if (state.scene === "nocard") {
+      messageView("电子书", ["未检测到 MicroSD 卡或文本文件", "请将 UTF-8 编码的 TXT 放入", "/sdcard/books 或 MicroSD 卡根目录"], "BOOT 返回   KEY 进入设置");
+    } else {
+      messageView("电子书", ["未找到可阅读的文本文件", "请将 UTF-8 编码的 TXT 放入", "/sdcard/books 或 MicroSD 卡根目录"], "BOOT 返回   KEY 进入设置");
+    }
+    $("stBook").textContent = "—"; $("stPage").textContent = "—"; $("stPercent").textContent = "—";
+    $("stBookmark").textContent = "—";
+    return;
+  }
+
+  const book = books[state.bookIndex];
+  if (scene.empty) {
+    messageView(book.name, ["文件为空或过大", "请使用 UTF-8 编码的 TXT"], "KEY 换书");
+    $("stBook").textContent = book.name; $("stPage").textContent = "0 / 0";
+    $("stPercent").textContent = "—"; $("stBookmark").textContent = "—";
+    return;
+  }
+
+  let text = book.pages[state.pageIndex] || "";
+  if (scene.garbled) {
+    // 模拟 GBK 被当成 UTF-8 解码后的替换字符
+    text = text.replace(/[\u4e00-\u9fff]/g, "\uFFFD");
+  }
+  const total = book.pages.length;
+  const percent = Math.floor((state.pageIndex + 1) * 100 / total);
+  $("titleText").textContent = book.name;
+  $("bodyText").classList.remove("is-message");
+  $("bodyText").textContent = text;
+  $("footerText").textContent = "第 " + (state.pageIndex + 1) + "/" + total + " 页  " + percent + "%   BOOT翻页 KEY换书";
+
+  $("stBook").textContent = book.name;
+  $("stPage").textContent = (state.pageIndex + 1) + " / " + total;
+  $("stPercent").textContent = percent + "%";
+  $("stBookmark").textContent = "第 " + (state.pageIndex + 1) + " 页" + (state.restored ? "（已恢复）" : "");
+
+  if (flash) {
+    const el = $("bodyText");
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+  }
+}
+
+const SETTINGS_ITEMS = ["页面开关", "页面顺序", "小智节能", "闹钟 --:--", "图片切换 30s", "打开电子书"];
+function renderSettings() {
+  const grid = $("settingsGrid");
+  grid.innerHTML = "";
+  SETTINGS_ITEMS.forEach((name, i) => {
+    const col = i % 2, row = Math.floor(i / 2);
+    const d = document.createElement("div");
+    d.className = "abs";
+    d.style.cssText = "left:" + (col * 192) + "px;top:" + (row * 39) + "px;width:172px;height:32px;" +
+      "border:1px solid #17191c;display:flex;align-items:center;justify-content:center;font-size:14px;";
+    if (i === state.settingsSel) {
+      d.style.background = "#17191c"; d.style.color = "#f7f6f1"; d.style.fontWeight = "bold";
+    }
+    d.textContent = name;
+    grid.appendChild(d);
+  });
+}
+
+function renderView(flash) {
+  $("viewEbook").classList.toggle("hidden", state.view !== "ebook");
+  $("viewSettings").classList.toggle("hidden", state.view !== "settings");
+  $("viewClock").classList.toggle("hidden", state.view !== "clock");
+  const names = { ebook: "电子书阅读页", settings: "设置 → 显示", clock: "天气时钟（已退出）" };
+  $("stView").textContent = names[state.view];
+  $("viewBtn").textContent = state.view === "settings" ? "返回电子书阅读页" : "切到「设置 → 显示」";
+  if (state.view === "ebook") renderEbook(flash);
+  if (state.view === "settings") renderSettings();
+}
+
+/* ============================================================
+   5. 交互动作
+   ============================================================ */
+function log(msg, hi) {
+  const box = $("log");
+  const d = document.createElement("div");
+  const now = new Date();
+  d.innerHTML = '<span class="t">' + pad2(now.getHours()) + ":" + pad2(now.getMinutes()) + ":" + pad2(now.getSeconds()) + "</span> " +
+    (hi ? '<span class="hi">' + escapeHtml(msg) + "</span>" : escapeHtml(msg));
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+  while (box.childElementCount > 60) box.removeChild(box.firstChild);
+}
+
+function persist() {
+  const books = currentBooks();
+  if (!books.length) return;
+  const book = books[state.bookIndex];
+  bookmarks[book.hash] = state.pageIndex;
+  bookmarks.lastHash = book.hash;
+  saveBookmarks(bookmarks);
+}
+
+function movePage(delta) {
+  const books = currentBooks();
+  if (!books.length || SCENES[state.scene].empty) {
+    log("无可用页面，翻页被忽略"); return;
+  }
+  const total = books[state.bookIndex].pages.length;
+  const next = Math.min(total - 1, Math.max(0, state.pageIndex + delta));
+  if (next === state.pageIndex) {
+    log(delta > 0 ? "已到最后一页" : "已在第一页"); return;
+  }
+  state.pageIndex = next;
+  state.restored = false;
+  persist();
+  renderEbook(true);
+  log("BOOT " + (delta > 0 ? "短按" : "长按") + " → 第 " + (next + 1) + "/" + total + " 页");
+}
+
+function nextBook() {
+  const books = currentBooks();
+  if (!books.length) { log("书目为空，换书被忽略"); return; }
+  persist();
+  state.bookIndex = (state.bookIndex + 1) % books.length;
+  const book = books[state.bookIndex];
+  const saved = bookmarks[book.hash];
+  state.pageIndex = Number.isInteger(saved) ? Math.min(saved, book.pages.length - 1) : 0;
+  state.restored = Number.isInteger(saved);
+  bookmarks.lastHash = book.hash;
+  saveBookmarks(bookmarks);
+  renderEbook(true);
+  renderBookList();
+  log("KEY 短按 → 切换到 " + book.name + (state.restored ? "（书签恢复到第 " + (state.pageIndex + 1) + " 页）" : ""), true);
+}
+
+function exitReader() {
+  persist();
+  state.view = "clock";
+  renderView(false);
+  log("KEY 长按 → 退出到天气时钟（书签已写入）", true);
+}
+
+function confirmSettings() {
+  if (state.settingsSel === 5) {
+    state.view = "ebook";
+    renderView(false);
+    log("设置 → 显示 → 打开电子书（进入阅读页）", true);
+  } else {
+    log("选中「" + SETTINGS_ITEMS[state.settingsSel] + "」（本预览仅演示电子书入口）");
+  }
+}
+
+function handle(key, long) {
+  if (state.view === "settings") {
+    if (key === "BOOT" && !long) { state.settingsSel = (state.settingsSel + 1) % SETTINGS_ITEMS.length; renderSettings(); log("设置：BOOT 短按 → 选中 " + SETTINGS_ITEMS[state.settingsSel]); }
+    else if (key === "KEY" && !long) confirmSettings();
+    else if (key === "KEY" && long) { state.view = "ebook"; renderView(false); log("设置：KEY 长按 → 返回阅读页"); }
+    return;
+  }
+  if (state.view === "clock") {
+    if (key === "KEY" && !long) { state.view = "settings"; renderView(false); log("天气时钟：KEY 短按 → 进入设置"); }
+    else if (key === "BOOT") { state.view = "ebook"; renderView(false); log("天气时钟：BOOT → 返回电子书"); }
+    return;
+  }
+  // 电子书阅读页
+  if (key === "BOOT") movePage(long ? -1 : 1);
+  else if (key === "KEY" && long) exitReader();
+  else if (key === "KEY") nextBook();
+}
+
+/* ============================================================
+   6. 按键：鼠标按住 1.2s 判定长按；键盘 B / K
+   ============================================================ */
+const LONG_MS = 1200;
+function bindKey(elId, keyName) {
+  const el = $(elId);
+  const hold = el.querySelector(".hold");
+  let timer = null, raf = null, t0 = 0;
+  const start = () => {
+    if (timer) return;
+    el.classList.add("pressed");
+    t0 = performance.now();
+    const tick = () => {
+      const p = Math.min(1, (performance.now() - t0) / LONG_MS);
+      hold.style.width = (p * 100) + "%";
+      hold.style.background = p >= 1 ? "#ffd479" : "#59a0ff";
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    timer = setTimeout(() => { handle(keyName, true); el.classList.add("long"); }, LONG_MS);
+  };
+  const end = () => {
+    if (!timer) return;
+    const wasLong = el.classList.contains("long");
+    clearTimeout(timer); cancelAnimationFrame(raf);
+    timer = null; raf = null;
+    el.classList.remove("pressed", "long");
+    hold.style.width = "0";
+    if (!wasLong) handle(keyName, false);
+  };
+  el.addEventListener("pointerdown", e => { e.preventDefault(); el.setPointerCapture(e.pointerId); start(); });
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+  el.addEventListener("lostpointercapture", end);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+bindKey("bootKey", "BOOT");
+bindKey("keyKey", "KEY");
+
+const kb = {};
+document.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  const name = k === "b" ? "BOOT" : k === "k" ? "KEY" : null;
+  if (!name || kb[name]) return;
+  e.preventDefault();
+  kb[name] = { t0: performance.now(), fired: false };
+  const check = () => {
+    if (!kb[name] || kb[name].fired) return;
+    if (performance.now() - kb[name].t0 >= LONG_MS) {
+      kb[name].fired = true; handle(name, true);
+    } else requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+});
+document.addEventListener("keyup", e => {
+  const k = e.key.toLowerCase();
+  const name = k === "b" ? "BOOT" : k === "k" ? "KEY" : null;
+  if (!name || !kb[name]) return;
+  const fired = kb[name].fired;
+  delete kb[name];
+  if (!fired) handle(name, false);
+});
+
+/* ============================================================
+   7. 控制面板
+   ============================================================ */
+function renderBookList() {
+  const box = $("bookList");
+  const books = currentBooks();
+  box.innerHTML = "";
+  if (!books.length) {
+    box.innerHTML = '<div class="note">当前场景没有可扫描到的文本文件。</div>';
+    return;
+  }
+  books.forEach((b, i) => {
+    const btn = document.createElement("button");
+    if (i === state.bookIndex) btn.className = "active";
+    btn.innerHTML = "<span>" + escapeHtml(b.name) + "</span><span>" +
+      (SCENES[state.scene].empty ? "0 页" : b.pages.length + " 页") + "</span>";
+    btn.addEventListener("click", () => {
+      state.bookIndex = i;
+      const saved = bookmarks[b.hash];
+      state.pageIndex = Number.isInteger(saved) ? Math.min(saved, b.pages.length - 1) : 0;
+      state.restored = Number.isInteger(saved);
+      renderEbook(true); renderBookList();
+      log("选择 " + b.name + (state.restored ? "，书签恢复到第 " + (state.pageIndex + 1) + " 页" : ""));
+    });
+    box.appendChild(btn);
+  });
+}
+
+function setScene(name, keepBookmark) {
+  state.scene = name;
+  state.bookIndex = 0;
+  state.pageIndex = 0;
+  if (!keepBookmark) state.restored = false;
+  const s = SCENES[name];
+  $("sceneNote").textContent = s.note;
+  document.querySelectorAll("#sceneSeg button").forEach(b => b.classList.toggle("active", b.dataset.scene === name));
+  renderBookList(); renderView(false);
+  log("切换场景：" + document.querySelector('#sceneSeg button[data-scene="' + name + '"]').textContent, true);
+}
+
+document.querySelectorAll("#sceneSeg button").forEach(b => b.addEventListener("click", () => setScene(b.dataset.scene)));
+$("viewBtn").addEventListener("click", () => {
+  if (state.view === "settings") { state.view = "ebook"; log("返回电子书阅读页"); }
+  else { state.view = "settings"; log("切到「设置 → 显示」查看电子书入口"); }
+  renderView(false);
+});
+$("zoom1").addEventListener("click", () => {
+  $("screenWrap").style.transform = "scale(1)";
+  $("screenWrap").style.height = "";
+  $("zoom1").classList.add("active"); $("zoom15").classList.remove("active");
+});
+$("zoom15").addEventListener("click", () => {
+  $("screenWrap").style.transform = "scale(1.35)";
+  $("screenWrap").style.height = "405px";
+  $("zoom15").classList.add("active"); $("zoom1").classList.remove("active");
+});
+
+/* ============================================================
+   8. 初始化（含书签恢复）
+   ============================================================ */
+function tickClock() {
+  drawStatus($("dateText"), $("timeText"), $("dayProgress"));
+}
+drawChrome();
+tickClock();
+setInterval(tickClock, 15000);
+
+setScene("normal", true);
+// 模拟真机启动：按上次保存的 last_hash 恢复书目与页码（NVS 书签）。
+const last = bookmarks.lastHash;
+if (Number.isInteger(last)) {
+  const idx = BOOKS.findIndex(b => b.hash === last);
+  if (idx >= 0) {
+    state.bookIndex = idx;
+    const saved = bookmarks[last];
+    if (Number.isInteger(saved)) {
+      state.pageIndex = Math.min(saved, BOOKS[idx].pages.length - 1);
+      state.restored = true;
+    }
+  }
+}
+// URL 参数可直接定位演示状态，例如 ?scene=nocard 或 ?view=settings&book=1&page=2
+const params = new URLSearchParams(location.search);
+const pScene = params.get("scene");
+if (pScene && SCENES[pScene]) setScene(pScene);
+const pBook = parseInt(params.get("book"), 10);
+if (Number.isInteger(pBook) && pBook >= 0 && pBook < currentBooks().length) {
+  state.bookIndex = pBook;
+  state.pageIndex = 0;
+  state.restored = false;
+}
+const pPage = parseInt(params.get("page"), 10);
+if (Number.isInteger(pPage) && pPage >= 1 && currentBooks().length) {
+  state.pageIndex = Math.min(pPage - 1, currentBooks()[state.bookIndex].pages.length - 1);
+  state.restored = false;
+}
+const pView = params.get("view");
+if (["ebook", "settings", "clock"].includes(pView)) state.view = pView;
+renderView(false);
+renderBookList();
+if (state.restored) log("启动恢复：上次阅读 " + BOOKS[state.bookIndex].name + " 第 " + (state.pageIndex + 1) + " 页", true);
+log("模拟器就绪：3 本书，UTF-8 文本，352px / 12 行分页");
+</script>
+</body>
+</html>

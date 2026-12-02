@@ -1,0 +1,116 @@
+Command: ninja flash
+[1/5] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\Lincoln\RLCD\esp32-s3-RLCD-4.2\RLCD_CLOCK\build\esp-idf\esptool_py && C:\Espressif\python_env\idf5.5_py3.13_env\Scripts\python.exe C:/esp/v5.5.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/partition_table/partition-table.bin C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/weather_clock.bin"
+weather_clock.bin binary size 0x6176d0 bytes. Smallest app partition is 0x6c0000 bytes. 0xa8930 bytes (10%) free.
+[2/5] Performing build step for 'bootloader'
+[1/1] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\Users\Lincoln\RLCD\esp32-s3-RLCD-4.2\RLCD_CLOCK\build\bootloader\esp-idf\esptool_py && C:\Espressif\python_env\idf5.5_py3.13_env\Scripts\python.exe C:/esp/v5.5.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/bootloader/bootloader.bin"
+Bootloader binary size 0x4f10 bytes. 0x30f0 bytes (38%) free.
+[3/5] No install step for 'bootloader'
+[4/5] Completed 'bootloader'
+[4/5] C:\WINDOWS\system32\cmd.exe /C "cd /D C:\esp\v5.5.1\esp-idf\components\esptool_py && C:\Espressif\tools\cmake\3.30.2\bin\cmake.exe -D IDF_PATH=C:/esp/v5.5.1/esp-idf -D SERIAL_TOOL=C:/Espressif/python_env/idf5.5_py3.13_env/Scripts/python.exe;;C:/esp/v5.5.1/esp-idf/components/esptool_py/esptool/esptool.py;--chip;esp32s3 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args -D WORKING_DIRECTORY=C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build -P C:/esp/v5.5.1/esp-idf/components/esptool_py/run_serial_tool.cmake"
+esptool.py --chip esp32s3 -p COM3 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 80m --flash_size 16MB 0x0 bootloader/bootloader.bin 0x20000 weather_clock.bin 0x8000 partition_table/partition-table.bin 0xf000 ota_data_initial.bin 0xfa0000 srmodels/srmodels.bin
+esptool.py v4.14.0
+Serial port COM3
+Connecting...
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: e8:f6:0a:a6:9d:b0
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00004fff...
+Flash will be erased from 0x00020000 to 0x00637fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Flash will be erased from 0x0000f000 to 0x00010fff...
+Flash will be erased from 0x00fa0000 to 0x00fbefff...
+SHA digest in image updated
+Compressed 20240 bytes to 13014...
+Writing at 0x00000000... (100 %)
+Wrote 20240 bytes (13014 compressed) at 0x00000000 in 0.2 seconds (effective 725.9 kbit/s)...
+Hash of data verified.
+Compressed 6387408 bytes to 3290177...
+Writing at 0x00020000... (0 %)
+Writing at 0x0002c978... (0 %)
+Writing at 0x00037d90... (1 %)
+Writing at 0x00045a01... (1 %)
+Writing at 0x00051af7... (2 %)
+Writing at 0x0006bbf7... (2 %)
+Writing at 0x0007a805... (3 %)
+Writing at 0x000814b3... (3 %)
+Writing at 0x0008d802... (4 %)
+Writing at 0x000a2912... (4 %)
+Writing at 0x000b7262... (5 %)
+Writing at 0x000cbd62... (5 %)
+Writing at 0x000dcebd... (6 %)
+Writing at 0x000e23fd... (6 %)
+Writing at 0x000e74e6... (7 %)
+Writing at 0x000ec2e2... (7 %)
+Writing at 0x000f1333... (8 %)
+Writing at 0x000f60d8... (8 %)
+Writing at 0x000fae54... (9 %)
+Writing at 0x000ffef2... (9 %)
+Writing at 0x00104d68... (10 %)
+Writing at 0x00109def... (10 %)
+Writing at 0x0010e94e... (11 %)
+Writing at 0x001135af... (11 %)
+Writing at 0x00117cf4... (12 %)
+Writing at 0x0011c577... (12 %)
+Writing at 0x00121386... (13 %)
+Writing at 0x00125cbc... (13 %)
+Writing at 0x0012acbc... (14 %)
+Writing at 0x0012f3d7... (14 %)
+Writing at 0x00133e8f... (15 %)
+Writing at 0x0013917a... (15 %)
+Writing at 0x0013de07... (16 %)
+Writing at 0x001426c8... (16 %)
+Writing at 0x001471b4... (17 %)
+Writing at 0x0014b9f6... (17 %)
+Writing at 0x001505e4... (18 %)
+Writing at 0x0015500b... (18 %)
+Writing at 0x00159f7d... (19 %)
+Writing at 0x0015e7c2... (19 %)
+Writing at 0x0016319a... (20 %)
+Writing at 0x00167920... (20 %)
+Writing at 0x00177c2b... (21 %)
+Writing at 0x0018061e... (21 %)
+Writing at 0x001898f6... (22 %)
+Writing at 0x00196e25... (22 %)
+Writing at 0x001a576e... (23 %)
+Writing at 0x001a9729... (23 %)
+Writing at 0x001ad7c0... (24 %)
+Writing at 0x001b18fa... (24 %)
+Writing at 0x001b5ac5... (25 %)
+Writing at 0x001b9dd1... (25 %)
+Writing at 0x001be16c... (26 %)
+Writing at 0x001c25d3... (26 %)
+Writing at 0x001c6bf0... (27 %)
+Writing at 0x001cb34e... (27 %)
+Writing at 0x001cfbd2... (28 %)
+Writing at 0x001d3d1e... (28 %)
+Writing at 0x001d7d80... (29 %)
+Writing at 0x001dbe6b... (29 %)
+Writing at 0x001dffaa... (30 %)
+Writing at 0x001e41fb... (30 %)
+Writing at 0x001e8523... (31 %)
+Writing at 0x001ec922... (31 %)
+Writing at 0x001f0de6... (32 %)
+Writing at 0x001f5467... (32 %)
+Writing at 0x001f9c24... (33 %)
+Writing at 0x001fe63c... (33 %)
+Writing at 0x002030e5... (34 %)
+Writing at 0x00207da9... (34 %)
+
+Lost connection, retrying...
+Waiting for the chip to reconnect
+Connecting...
+.......
+A serial exception error occurred: Cannot configure port, something went wrong. Original message: PermissionError(13, 'A device attached to the system is not functioning.', None, 31)
+Note: This error originates from pySerial. It is likely not a problem with esptool, but with the hardware connection or drivers.
+For troubleshooting steps visit: https://docs.espressif.com/projects/esptool/en/latest/troubleshooting.html
+FAILED: CMakeFiles/flash C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build/CMakeFiles/flash 
+C:\WINDOWS\system32\cmd.exe /C "cd /D C:\esp\v5.5.1\esp-idf\components\esptool_py && C:\Espressif\tools\cmake\3.30.2\bin\cmake.exe -D IDF_PATH=C:/esp/v5.5.1/esp-idf -D SERIAL_TOOL=C:/Espressif/python_env/idf5.5_py3.13_env/Scripts/python.exe;;C:/esp/v5.5.1/esp-idf/components/esptool_py/esptool/esptool.py;--chip;esp32s3 -D SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args -D WORKING_DIRECTORY=C:/Users/Lincoln/RLCD/esp32-s3-RLCD-4.2/RLCD_CLOCK/build -P C:/esp/v5.5.1/esp-idf/components/esptool_py/run_serial_tool.cmake"
+ninja: build stopped: subcommand failed.
